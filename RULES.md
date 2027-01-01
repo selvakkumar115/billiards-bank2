@@ -42,5 +42,6 @@ Win immediately after every target has been cleared. Lose when all shots allowed
 ## Level 2 shifting geometry
 Level 2 has a slow sliding wall. It moves back and forth across the table and gently pushes balls clear of its path; it cannot pin a ball against the outer cushion. Level 1 has no moving hazards.
 
-
+## Level progression
+Level geometry, targets, hints, shot limits, and countdown durations are defined in js/levels.js. Winning Level 1 automatically opens Level 2. The HUD and result screen show the level name, score, and remaining time.
 

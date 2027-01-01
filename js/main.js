@@ -49,7 +49,7 @@ function draw() {
       ctx.fillStyle = '#16221d'; ctx.fillRect(TABLE.rail, 18, 164, 12); ctx.fillStyle = '#e6aa38'; ctx.fillRect(TABLE.rail + 2, 20, 160 * aim.power, 8);
     }
   }
-  levelLabel.textContent = game ? Level :  : Level : ;
+  levelLabel.textContent = "Level " + LEVELS[levelIndex].id + ": " + LEVELS[levelIndex].name;
   if (state === 'menu') status.textContent = 'Ready · choose a level, then start.';
   else if (state === 'won') status.textContent = `Level clear! Score: ${game.score} · Time: ${Math.ceil(game.timeLeft)}s`;
   else if (state === 'lost') status.textContent = `Level lost · Time: ${Math.ceil(game.timeLeft)}s · Score: ${game.score}. Reset to try again.`;
@@ -72,11 +72,15 @@ function frame(timestamp) {
   if (state === 'playing' && game) {
     if (previousFrame !== null) game.timeLeft = Math.max(0, game.timeLeft - (timestamp - previousFrame) / 1000);
     if (game.timeLeft <= 0) { game.timeLeft = 0; game.state = 'lost'; state = 'lost'; }
-    else { update(game); state = game.state; if (state === 'won' && levelIndex < LEVELS.length - 1) { levelIndex += 1; select.value = String(levelIndex); startLevel(); } }
+    else { update(game); state = game.state; if (state === 'won' && levelIndex < LEVELS.length - 1) { levelIndex += 1; select.value = String(levelIndex); window.setTimeout(() => startLevel(), 1400); } }
   }
   previousFrame = timestamp; draw(); requestAnimationFrame(frame);
 }
 frame();
+
+
+
+
 
 
 
