@@ -1,0 +1,11 @@
+﻿:root { color-scheme: dark; font-family: system-ui, Segoe UI, sans-serif; background: #101918; color: #f3f4e8; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.game-shell { width: min(100%, 980px); }
+header h1 { margin: 0; letter-spacing: .04em; } header p { margin: 6px 0 18px; color: #bdc9bd; }
+.toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+select, button { background: #233431; color: #fff; border: 1px solid #527066; border-radius: 6px; padding: 9px 12px; font: inherit; }
+button { cursor: pointer; } button:hover { background: #335148; }
+#status { flex: 1; color: #d8dfb9; min-width: 220px; }
+canvas { width: 100%; height: auto; display: block; border: 10px solid #67462d; border-radius: 20px; background: #13724e; box-shadow: 0 14px 36px #0008; touch-action: none; }
+.help { color: #bdc9bd; line-height: 1.5; font-size: .95rem; }

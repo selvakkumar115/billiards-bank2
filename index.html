@@ -1,0 +1,24 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Billiards Bank</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header><h1>Billiards Bank</h1><p>Line up a shot, bounce off a cushion, and clear every target.</p></header>
+    <section class="toolbar" aria-label="Game controls">
+      <label for="level-select">Level</label>
+      <select id="level-select" aria-label="Select level"><option value="0">1 · Corner Practice</option><option value="1">2 · The Double Bank</option></select>
+      <span id="status" role="status">Drag from the cue ball to aim, then release.</span>
+      <button id="reset-button" type="button">Reset level</button>
+    </section>
+    <canvas id="game-canvas" width="960" height="600" aria-label="Billiards table game"></canvas>
+    <p class="help">Drag from the cue ball in the direction you want it to travel. Release to shoot. Targets must be hit after at least one cushion bounce. Press R to reset.</p>
+  </main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
+
