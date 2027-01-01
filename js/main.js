@@ -34,17 +34,34 @@ function draw() {
     const aim = input.getAim();
     if (aim) {
       const dx = game.cue.x - aim.to.x, dy = game.cue.y - aim.to.y;
-      ctx.beginPath(); ctx.moveTo(game.cue.x, game.cue.y); ctx.lineTo(game.cue.x + dx, game.cue.y + dy);
+      const length = Math.hypot(dx, dy) || 1;
+      const ux = dx / length, uy = dy / length;
+      const minX = TABLE.rail + game.cue.radius, maxX = TABLE.width - minX;
+      const minY = TABLE.rail + game.cue.radius, maxY = TABLE.height - minY;
+      const hits = [];
+      if (ux > 0) hits.push((maxX - game.cue.x) / ux);
+      if (ux < 0) hits.push((minX - game.cue.x) / ux);
+      if (uy > 0) hits.push((maxY - game.cue.y) / uy);
+      if (uy < 0) hits.push((minY - game.cue.y) / uy);
+      const distance = Math.min(...hits.filter((d) => d > 0));
+      const bx = game.cue.x + ux * distance, by = game.cue.y + uy * distance;
+      ctx.beginPath(); ctx.moveTo(game.cue.x, game.cue.y); ctx.lineTo(bx, by);
       ctx.strokeStyle = '#fff9'; ctx.lineWidth = 2 + aim.power * 3; ctx.setLineDash([7, 6]); ctx.stroke(); ctx.setLineDash([]);
+      let rx = ux, ry = uy;
+      if (Math.abs(bx - minX) < 1 || Math.abs(bx - maxX) < 1) rx *= -1;
+      else ry *= -1;
+      const previewLength = Math.min(180, 80 + aim.power * 100);
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + rx * previewLength, by + ry * previewLength);
+      ctx.strokeStyle = '#e6aa38'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = '#16221d'; ctx.fillRect(TABLE.rail, 18, 164, 12);
       ctx.fillStyle = '#e6aa38'; ctx.fillRect(TABLE.rail + 2, 20, 160 * aim.power, 8);
-    }
-  }
+    }  }
   if (state === 'menu') status.textContent = 'Ready · choose a level, then start.';
-  else status.textContent = state === 'won' ? `Level clear! ${game.shots} shots.` : state === 'lost' ? 'Out of shots — reset to try again.' : `${game.targets.filter(t => t.hit).length}/${game.targets.length} targets · shot ${game.shots}/${TABLE.maxShots}`;
+  else status.textContent = state === 'won' ? `Level clear! ${game.shots} shots.` : state === 'lost' ? 'Out of shots — reset to try again.' : `${game.targets.filter(t => t.hit).length}/${game.targets.length} targets · ${TABLE.maxShots - game.shots} shots left`;
   if (state !== 'playing') { ctx.fillStyle = '#07130fc9'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.textAlign = 'center'; ctx.fillStyle = '#f4f1df'; ctx.font = 'bold 38px system-ui'; ctx.fillText(state === 'menu' ? 'BILLIARDS BANK' : state.toUpperCase(), canvas.width / 2, canvas.height / 2 - 12); ctx.font = '18px system-ui'; ctx.fillText(state === 'menu' ? 'Press Start game to play' : 'Press Enter or Reset level to continue', canvas.width / 2, canvas.height / 2 + 28); }
 }
 function frame() { if (state === 'playing') { update(game); state = game.state; } draw(); requestAnimationFrame(frame); }
 frame();
+
 
 

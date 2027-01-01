@@ -22,3 +22,7 @@ The game opens at the menu. Start a selected level to play. Clear all targets af
 ## Pockets
 The four corner pockets capture balls. Pocketed targets are cleared. If the cue ball is potted, it returns to its level's starting position and the shot already taken counts as the foul; the turn ends, and potting the cue ball on the final allowed shot loses the level.
 
+
+## Aim preview and shot limit
+While dragging, a dashed line previews the cue ball path to the first cushion and a second segment previews its reflection. The HUD shows shots remaining out of the 12-shot level limit.
+
