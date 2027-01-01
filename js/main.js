@@ -28,8 +28,17 @@ function drawRoom() {
 }
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height); drawRoom();
-  if (game) { game.targets.forEach((t) => drawBall({ ...t, color: t.hit ? '#c2c9ae' : t.color })); drawBall(game.cue);
-    const aim = input.getAim(); if (aim) { const dx = game.cue.x - aim.to.x, dy = game.cue.y - aim.to.y; ctx.beginPath(); ctx.moveTo(game.cue.x, game.cue.y); ctx.lineTo(game.cue.x + dx, game.cue.y + dy); ctx.strokeStyle = '#fff9'; ctx.lineWidth = 2 + aim.power * 3; ctx.setLineDash([7, 6]); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#ddd'; ctx.fillRect(TABLE.rail, 18, 160, 8); ctx.fillStyle = '#e6aa38'; ctx.fillRect(TABLE.rail, 18, 160 * aim.power, 8); }
+  if (game) {
+    game.targets.forEach((t) => drawBall({ ...t, color: t.hit ? '#c2c9ae' : t.color }));
+    drawBall(game.cue);
+    const aim = input.getAim();
+    if (aim) {
+      const dx = game.cue.x - aim.to.x, dy = game.cue.y - aim.to.y;
+      ctx.beginPath(); ctx.moveTo(game.cue.x, game.cue.y); ctx.lineTo(game.cue.x + dx, game.cue.y + dy);
+      ctx.strokeStyle = '#fff9'; ctx.lineWidth = 2 + aim.power * 3; ctx.setLineDash([7, 6]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#16221d'; ctx.fillRect(TABLE.rail, 18, 164, 12);
+      ctx.fillStyle = '#e6aa38'; ctx.fillRect(TABLE.rail + 2, 20, 160 * aim.power, 8);
+    }
   }
   if (state === 'menu') status.textContent = 'Ready · choose a level, then start.';
   else status.textContent = state === 'won' ? `Level clear! ${game.shots} shots.` : state === 'lost' ? 'Out of shots — reset to try again.' : `${game.targets.filter(t => t.hit).length}/${game.targets.length} targets · shot ${game.shots}/${TABLE.maxShots}`;
@@ -37,4 +46,5 @@ function draw() {
 }
 function frame() { if (state === 'playing') { update(game); state = game.state; } draw(); requestAnimationFrame(frame); }
 frame();
+
 

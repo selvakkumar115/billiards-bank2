@@ -17,3 +17,4 @@ The cue ball slows naturally on the felt. A shot ends when it comes to rest. Tar
 ## Game states
 The game opens at the menu. Start a selected level to play. Clear all targets after a cushion bank to win; miss too many shots (12) and the level is lost. Enter or Reset level starts the selected level again.
 
+
