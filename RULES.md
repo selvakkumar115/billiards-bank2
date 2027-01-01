@@ -26,3 +26,7 @@ The four corner pockets capture balls. Pocketed targets are cleared. If the cue 
 ## Aim preview and shot limit
 While dragging, a dashed line previews the cue ball path to the first cushion and a second segment previews its reflection. The HUD shows shots remaining out of the 12-shot level limit.
 
+
+## Scoring
+Each target cleared after a bank scores 100 points. When you clear the level, each unused shot awards 50 bonus points. The HUD shows your current score; the win message includes the unused-shot bonus.
+
