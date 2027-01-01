@@ -39,4 +39,6 @@ Use the on-screen Reset level button or press R at any time to restart the selec
 ## Win and lose
 Win immediately after every target has been cleared. Lose when all shots allowed by the level are used without clearing the targets, or when the countdown reaches zero. Either outcome freezes gameplay and displays a result screen with final score and level stats; press R or Reset level to restart.
 
+## Level 2 shifting geometry
+Level 2 has a slow sliding wall. It moves back and forth across the table and gently pushes balls clear of its path; it cannot pin a ball against the outer cushion. Level 1 has no moving hazards.
 

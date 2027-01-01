@@ -7,7 +7,7 @@ export function createGame(level) {
   return {
     cue: { ...makeBall(level.cue.x, level.cue.y, '#e8e8de', 'cue'), startX: level.cue.x, startY: level.cue.y },
     targets: level.targets.map((p) => ({ ...makeBall(p.x, p.y, '#e6aa38', 'target'), hit: false, respotX: p.x, respotY: p.y })),
-    moving: false, banked: false, shots: 0, score: 0, bankedTargets: 0, maxShots: level.maxShots ?? TABLE.maxShots, timeLeft: level.timeLimit ?? TABLE.levelSeconds, hint: level.hint, state: 'playing'
+    moving: false, banked: false, shots: 0, score: 0, bankedTargets: 0, maxShots: level.maxShots ?? TABLE.maxShots, timeLeft: level.timeLimit ?? TABLE.levelSeconds, hint: level.hint, movingWall: level.movingWall ? { ...level.movingWall, x: level.movingWall.centerX, y: level.movingWall.centerY, direction: 1, vx: 0, vy: 0 } : null, state: 'playing'
   };
 }
 export function shoot(game, dx, dy) {
@@ -42,6 +42,34 @@ function resolveBallCollision(a, b) {
   if (relative < 0) { a.vx += relative * nx; a.vy += relative * ny; b.vx -= relative * nx; b.vy -= relative * ny; }
   return true;
 }
+function resolveMovingWall(ball, wall, game) {
+  if (!wall) return;
+  const halfW = wall.width / 2, halfH = wall.height / 2;
+  const nearestX = Math.max(wall.x - halfW, Math.min(ball.x, wall.x + halfW));
+  const nearestY = Math.max(wall.y - halfH, Math.min(ball.y, wall.y + halfH));
+  let dx = ball.x - nearestX, dy = ball.y - nearestY;
+  if (Math.abs(dx) < 0.001 && Math.abs(dy) < 0.001) {
+    const choices = [
+      { distance: Math.abs(ball.x - (wall.x - halfW)), nx: -1, ny: 0, move: wall.x - halfW - ball.radius - 1 },
+      { distance: Math.abs(wall.x + halfW - ball.x), nx: 1, ny: 0, move: wall.x + halfW + ball.radius + 1 },
+      { distance: Math.abs(ball.y - (wall.y - halfH)), nx: 0, ny: -1, move: wall.y - halfH - ball.radius - 1 },
+      { distance: Math.abs(wall.y + halfH - ball.y), nx: 0, ny: 1, move: wall.y + halfH + ball.radius + 1 }
+    ].sort((a, b) => a.distance - b.distance);
+    const side = choices[0];
+    if (side.nx) ball.x = side.move; else ball.y = side.move;
+    dx = side.nx; dy = side.ny;
+  }
+  const distance = Math.hypot(dx, dy);
+  if (distance >= ball.radius) return;
+  const nx = distance ? dx / distance : 1, ny = distance ? dy / distance : 0;
+  const push = ball.radius - distance + 1;
+  ball.x += nx * push; ball.y += ny * push;
+  const relative = (ball.vx - wall.vx) * nx + (ball.vy - wall.vy) * ny;
+  if (relative < 0) { ball.vx -= relative * nx; ball.vy -= relative * ny; }
+  ball.vx += wall.vx * 0.12; ball.vy += wall.vy * 0.12;
+  if (ball.type === 'cue') ball.bankedThisShot = true;
+}
+
 function clampToTable(ball) {
   const min = TABLE.rail + ball.radius;
   ball.x = Math.max(min, Math.min(TABLE.width - min, ball.x));
@@ -68,6 +96,12 @@ export function update(game) {
   const steps = Math.max(1, Math.ceil(fastest / (TABLE.ballRadius * 0.65)));
   const frictionStep = Math.pow(TABLE.friction, 1 / steps);
   for (let step = 0; step < steps; step += 1) {
+    if (game.movingWall) {
+      const wall = game.movingWall;
+      wall.x += wall.direction * wall.speed / steps;
+      if (Math.abs(wall.x - wall.centerX) >= wall.travel) { wall.x = wall.centerX + Math.sign(wall.x - wall.centerX) * wall.travel; wall.direction *= -1; }
+      wall.vx = wall.direction * wall.speed;
+    }
     for (const ball of balls) {
       ball.x += ball.vx / steps; ball.y += ball.vy / steps;
       const pocketRadius = TABLE.ballRadius * 1.15;
@@ -78,6 +112,7 @@ export function update(game) {
         continue;
       }
       resolveCushions(ball);
+      resolveMovingWall(ball, game.movingWall, game);
     }
     for (let i = 0; i < balls.length; i += 1) for (let j = i + 1; j < balls.length; j += 1) resolveBallCollision(balls[i], balls[j]);
     for (const ball of balls) { ball.vx *= frictionStep; ball.vy *= frictionStep; if (Math.hypot(ball.vx, ball.vy) < TABLE.stopSpeed) ball.vx = ball.vy = 0; }
@@ -104,6 +139,7 @@ export function update(game) {
     else if (game.shots >= game.maxShots) game.state = 'lost';
   }
 }
+
 
 
 

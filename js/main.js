@@ -25,6 +25,12 @@ function drawRoom() {
   ctx.strokeStyle = '#65ad83'; ctx.lineWidth = 1.5; ctx.strokeRect(r + 16, r + 16, w - 2 * (r + 16), h - 2 * (r + 16));
   for (const [x, y] of [[r, r], [w / 2, r], [w-r, r], [r, h-r], [w/2, h-r], [w-r, h-r]]) { ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fillStyle = '#101714'; ctx.fill(); ctx.strokeStyle = '#b58a53'; ctx.lineWidth = 2; ctx.stroke(); }
   ctx.fillStyle = '#d2b176'; ctx.fillRect(r + 10, h / 2 - 1, 22, 2); ctx.fillRect(w - r - 32, h / 2 - 1, 22, 2);
+  if (game?.movingWall) {
+    const wall = game.movingWall;
+    ctx.save(); ctx.shadowColor = '#0008'; ctx.shadowBlur = 8; ctx.fillStyle = '#a76d37'; ctx.strokeStyle = '#e0b76a'; ctx.lineWidth = 2;
+    ctx.fillRect(wall.x - wall.width / 2, wall.y - wall.height / 2, wall.width, wall.height);
+    ctx.strokeRect(wall.x - wall.width / 2, wall.y - wall.height / 2, wall.width, wall.height); ctx.restore();
+  }
 }
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height); drawRoom();
@@ -69,6 +75,7 @@ function frame(timestamp) {
   previousFrame = timestamp; draw(); requestAnimationFrame(frame);
 }
 frame();
+
 
 
 
