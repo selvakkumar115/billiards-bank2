@@ -23,7 +23,7 @@ export function shoot(game, dx, dy) {
   game.moving = true; game.banked = false; game.shots += 1;
 }
 
-function resolveCushions(ball) {
+function resolveCushions(ball, game) {
   const minX = TABLE.rail + ball.radius, maxX = TABLE.width - minX;
   const minY = TABLE.rail + ball.radius, maxY = TABLE.height - minY;
   let bounced = false;
@@ -115,7 +115,7 @@ export function update(game) {
         else { ball.hit = true; ball.vx = 0; ball.vy = 0; }
         continue;
       }
-      resolveCushions(ball);
+      resolveCushions(ball, game);
       resolveMovingWall(ball, game.movingWall, game);
     }
     for (let i = 0; i < balls.length; i += 1) for (let j = i + 1; j < balls.length; j += 1) resolveBallCollision(balls[i], balls[j]);
@@ -153,6 +153,7 @@ function advanceWall(wall, steps = 1) {
   }
   wall.vx = wall.direction * wall.speed;
 }
+
 
 
 
