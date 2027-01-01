@@ -5,6 +5,8 @@ function makeBall(x, y, color, type) {
 }
 export function createGame(level) {
   return {
+    levelId: level.id,
+    levelName: level.name,
     cue: { ...makeBall(level.cue.x, level.cue.y, '#e8e8de', 'cue'), startX: level.cue.x, startY: level.cue.y },
     targets: level.targets.map((p) => ({ ...makeBall(p.x, p.y, '#e6aa38', 'target'), hit: false, respotX: p.x, respotY: p.y })),
     moving: false, banked: false, shots: 0, score: 0, bankedTargets: 0, maxShots: level.maxShots ?? TABLE.maxShots, timeLeft: level.timeLimit ?? TABLE.levelSeconds, warningSeconds: level.warningSeconds ?? 10, hint: level.hint, movingWall: level.movingWall ? { ...level.movingWall, x: level.movingWall.centerX, y: level.movingWall.centerY, direction: 1, vx: 0, vy: 0 } : null, bankEvent: null, state: 'playing'
@@ -89,20 +91,21 @@ function respot(target, game) {
 }
 
 export function update(game) {
-  if (!game.moving || game.state !== 'playing') return;
+  if (game.state !== 'playing') return;
   game.bankEvent = null;
   const balls = [game.cue, ...game.targets.filter((target) => !target.hit)];
+  if (!game.moving && game.movingWall) {
+    advanceWall(game.movingWall);
+    for (const ball of balls) resolveMovingWall(ball, game.movingWall, game);
+    game.moving = balls.some((ball) => Math.hypot(ball.vx, ball.vy) >= TABLE.stopSpeed);
+    if (!game.moving) return;
+  } else if (!game.moving) return;
   let cuePotted = false;
   const fastest = Math.max(...balls.map((ball) => Math.hypot(ball.vx, ball.vy)));
   const steps = Math.max(1, Math.ceil(fastest / (TABLE.ballRadius * 0.65)));
   const frictionStep = Math.pow(TABLE.friction, 1 / steps);
   for (let step = 0; step < steps; step += 1) {
-    if (game.movingWall) {
-      const wall = game.movingWall;
-      wall.x += wall.direction * wall.speed / steps;
-      if (Math.abs(wall.x - wall.centerX) >= wall.travel) { wall.x = wall.centerX + Math.sign(wall.x - wall.centerX) * wall.travel; wall.direction *= -1; }
-      wall.vx = wall.direction * wall.speed;
-    }
+    if (game.movingWall) advanceWall(game.movingWall, steps);
     for (const ball of balls) {
       ball.x += ball.vx / steps; ball.y += ball.vy / steps;
       const pocketRadius = TABLE.ballRadius * 1.15;
@@ -121,6 +124,7 @@ export function update(game) {
   if (cuePotted) {
     game.cue.x = game.cue.startX; game.cue.y = game.cue.startY;
     game.cue.vx = 0; game.cue.vy = 0; game.cue.bankedThisShot = false;
+    for (const target of game.targets) { target.vx = 0; target.vy = 0; }
     game.moving = false;
     if (game.shots >= game.maxShots) game.state = 'lost';
     return;
@@ -139,6 +143,15 @@ export function update(game) {
     if (game.targets.every((target) => target.hit)) { game.state = 'won'; game.score += (game.maxShots - game.shots) * 50; }
     else if (game.shots >= game.maxShots) game.state = 'lost';
   }
+}
+
+function advanceWall(wall, steps = 1) {
+  wall.x += wall.direction * wall.speed / steps;
+  if (Math.abs(wall.x - wall.centerX) >= wall.travel) {
+    wall.x = wall.centerX + Math.sign(wall.x - wall.centerX) * wall.travel;
+    wall.direction *= -1;
+  }
+  wall.vx = wall.direction * wall.speed;
 }
 
 

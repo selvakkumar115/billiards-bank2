@@ -4,12 +4,12 @@ import { createGame, shoot, update } from './game.js';
 import { createInput } from './input.js';
 import { createBallSprite } from './ball-sprite.js';
 import { playCushionBeep, playBankBeep } from './effects.js';
-let effectUntil = 0, lastBankEvent = null;
+let effectUntil = 0, lastBankEvent = null, activeBankEvent = null, advanceAt = null;
 const canvas = document.querySelector('#game-canvas'), ctx = canvas.getContext('2d'), select = document.querySelector('#level-select'), status = document.querySelector('#status');
 let levelIndex = 0, state = 'menu', game = null, previousFrame = null;
 const levelLabel = document.createElement('strong'); levelLabel.id = 'level-label'; document.querySelector('.toolbar').prepend(levelLabel);
 const startButton = document.createElement('button'); startButton.type = 'button'; startButton.textContent = 'Start game'; startButton.id = 'start-button'; document.querySelector('.toolbar').append(startButton);
-function startLevel() { game = createGame(LEVELS[levelIndex]); canvas.game = game; state = 'playing'; previousFrame = null; }
+function startLevel() { game = createGame(LEVELS[levelIndex]); canvas.game = game; state = 'playing'; previousFrame = null; advanceAt = null; activeBankEvent = null; lastBankEvent = null; effectUntil = 0; }
 const input = createInput(canvas, (dx, dy) => { if (state === 'playing') shoot(game, dx, dy); });
 select.addEventListener('change', () => { levelIndex = Number(select.value); if (state !== 'menu') startLevel(); });
 startButton.addEventListener('click', startLevel);
@@ -38,11 +38,11 @@ function drawRoom() {
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height); drawRoom();
   if (game) {
-    if (game.bankEvent && game.bankEvent !== lastBankEvent) { lastBankEvent = game.bankEvent; effectUntil = performance.now() + 700; if (game.bankEvent.kind === 'bank') playBankBeep(); else playCushionBeep(); }
+    if (game.bankEvent && game.bankEvent !== lastBankEvent) { lastBankEvent = game.bankEvent; activeBankEvent = { ...game.bankEvent }; effectUntil = performance.now() + 700; if (game.bankEvent.kind === 'bank') playBankBeep(); else playCushionBeep(); }
     game.targets.filter((t) => !t.hit).forEach((t) => drawBall(t)); drawBall(game.cue);
-    if (performance.now() < effectUntil && game.bankEvent) {
+    if (performance.now() < effectUntil && activeBankEvent) {
       const remaining = (effectUntil - performance.now()) / 700;
-      ctx.save(); ctx.globalAlpha = Math.min(1, remaining); ctx.textAlign = 'center'; ctx.font = 'bold 34px system-ui'; ctx.fillStyle = '#ffe28a'; ctx.shadowColor = '#172018'; ctx.shadowBlur = 8; ctx.fillText('BANK!', game.bankEvent.x, game.bankEvent.y - 28); ctx.restore();
+      ctx.save(); ctx.globalAlpha = Math.min(1, remaining); ctx.textAlign = 'center'; ctx.font = 'bold 34px system-ui'; ctx.fillStyle = '#ffe28a'; ctx.shadowColor = '#172018'; ctx.shadowBlur = 8; ctx.fillText('BANK!', activeBankEvent.x, activeBankEvent.y - 28); ctx.restore();
       ctx.save(); ctx.globalAlpha = Math.min(0.7, remaining); ctx.fillStyle = '#f8d06a'; ctx.fillRect(TABLE.rail, TABLE.rail - 5, TABLE.width - TABLE.rail * 2, 5); ctx.fillRect(TABLE.rail, TABLE.height - TABLE.rail, TABLE.width - TABLE.rail * 2, 5); ctx.restore();
     }
     const aim = input.getAim();
@@ -57,7 +57,7 @@ function draw() {
       ctx.fillStyle = '#16221d'; ctx.fillRect(TABLE.rail, 18, 164, 12); ctx.fillStyle = '#e6aa38'; ctx.fillRect(TABLE.rail + 2, 20, 160 * aim.power, 8);
     }
   }
-  levelLabel.textContent = "Level " + LEVELS[levelIndex].id + ": " + LEVELS[levelIndex].name;
+  levelLabel.textContent = game ? `Level ${game.levelId}: ${game.levelName}` : `Level ${LEVELS[levelIndex].id}: ${LEVELS[levelIndex].name}`;
   if (state === 'menu') status.textContent = 'Ready · choose a level, then start.';
   else if (state === 'won') status.textContent = `Level clear! Score: ${game.score} · Time: ${Math.ceil(game.timeLeft)}s`;
   else if (state === 'lost') status.textContent = `Level lost · Time: ${Math.ceil(game.timeLeft)}s · Score: ${game.score}. Reset to try again.`;
@@ -80,11 +80,14 @@ function frame(timestamp) {
   if (state === 'playing' && game) {
     if (previousFrame !== null) game.timeLeft = Math.max(0, game.timeLeft - (timestamp - previousFrame) / 1000);
     if (game.timeLeft <= 0) { game.timeLeft = 0; game.state = 'lost'; state = 'lost'; }
-    else { update(game); state = game.state; if (state === 'won' && levelIndex < LEVELS.length - 1) { levelIndex += 1; select.value = String(levelIndex); window.setTimeout(() => startLevel(), 1400); } }
+    else { update(game); state = game.state; if (state === 'won' && levelIndex < LEVELS.length - 1) advanceAt ??= timestamp + 1400; }
   }
-  previousFrame = timestamp; draw(); requestAnimationFrame(frame);
+  previousFrame = timestamp; draw();
+  if (advanceAt !== null && timestamp >= advanceAt) { levelIndex += 1; select.value = String(levelIndex); startLevel(); }
+  requestAnimationFrame(frame);
 }
 frame();
+
 
 
 
