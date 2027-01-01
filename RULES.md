@@ -30,3 +30,9 @@ While dragging, a dashed line previews the cue ball path to the first cushion an
 ## Scoring
 Each target cleared after a bank scores 100 points. When you clear the level, each unused shot awards 50 bonus points. The HUD shows your current score; the win message includes the unused-shot bonus.
 
+## Time
+Each level starts with a 120-second countdown when play begins. Time is shown in the HUD and freezes when the level is won or lost. Reaching zero loses the level.
+
+## Reset
+Use the on-screen Reset level button or press R at any time to restart the selected level. Reset restores all balls and pockets, shot count, score, countdown, and timer baseline.
+

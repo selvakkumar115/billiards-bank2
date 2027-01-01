@@ -6,12 +6,12 @@ import { createBallSprite } from './ball-sprite.js';
 const canvas = document.querySelector('#game-canvas'), ctx = canvas.getContext('2d'), select = document.querySelector('#level-select'), status = document.querySelector('#status');
 let levelIndex = 0, state = 'menu', game = null, previousFrame = null;
 const startButton = document.createElement('button'); startButton.type = 'button'; startButton.textContent = 'Start game'; startButton.id = 'start-button'; document.querySelector('.toolbar').append(startButton);
-function startLevel() { game = createGame(LEVELS[levelIndex]); canvas.game = game; state = 'playing'; }
+function startLevel() { game = createGame(LEVELS[levelIndex]); canvas.game = game; state = 'playing'; previousFrame = null; }
 const input = createInput(canvas, (dx, dy) => { if (state === 'playing') shoot(game, dx, dy); });
 select.addEventListener('change', () => { levelIndex = Number(select.value); if (state !== 'menu') startLevel(); });
 startButton.addEventListener('click', startLevel);
 document.querySelector('#reset-button').addEventListener('click', startLevel);
-window.addEventListener('keydown', (event) => { if (event.key.toLowerCase() === 'r' && state !== 'menu') startLevel(); if (event.key === 'Enter' && state !== 'playing') startLevel(); });
+window.addEventListener('keydown', (event) => { if (event.key.toLowerCase() === 'r') { event.preventDefault(); startLevel(); } if (event.key === 'Enter' && state !== 'playing') startLevel(); });
 const drawBall = createBallSprite(ctx);
 function drawRoom() {
   const w = canvas.width, h = canvas.height, r = TABLE.rail;
@@ -57,3 +57,4 @@ function frame(timestamp) {
   previousFrame = timestamp; draw(); requestAnimationFrame(frame);
 }
 frame();
+
