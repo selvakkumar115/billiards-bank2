@@ -2,6 +2,7 @@
 import { LEVELS } from './levels.js';
 import { createGame, shoot, update } from './game.js';
 import { createInput } from './input.js';
+import { createBallSprite } from './ball-sprite.js';
 const canvas = document.querySelector('#game-canvas'), ctx = canvas.getContext('2d'), select = document.querySelector('#level-select'), status = document.querySelector('#status');
 let levelIndex = 0, state = 'menu', game = null;
 const startButton = document.createElement('button'); startButton.type = 'button'; startButton.textContent = 'Start game'; startButton.id = 'start-button'; document.querySelector('.toolbar').append(startButton);
@@ -11,7 +12,7 @@ select.addEventListener('change', () => { levelIndex = Number(select.value); if 
 startButton.addEventListener('click', startLevel);
 document.querySelector('#reset-button').addEventListener('click', startLevel);
 window.addEventListener('keydown', (event) => { if (event.key.toLowerCase() === 'r' && state !== 'menu') startLevel(); if (event.key === 'Enter' && state !== 'playing') startLevel(); });
-function drawBall(x, y, color) { ctx.save(); ctx.shadowColor = '#0008'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 3; ctx.beginPath(); ctx.arc(x, y, TABLE.ballRadius, 0, Math.PI * 2); const shade = ctx.createRadialGradient(x - 5, y - 6, 2, x, y, TABLE.ballRadius); shade.addColorStop(0, '#fff'); shade.addColorStop(.24, color); shade.addColorStop(1, '#151b18'); ctx.fillStyle = shade; ctx.fill(); ctx.restore(); }
+const drawBall = createBallSprite(ctx);
 function drawRoom() {
   const w = canvas.width, h = canvas.height, r = TABLE.rail;
   ctx.fillStyle = '#171d1b'; ctx.fillRect(0, 0, w, h);
@@ -27,7 +28,7 @@ function drawRoom() {
 }
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height); drawRoom();
-  if (game) { game.targets.forEach((t) => drawBall(t.x, t.y, t.hit ? '#c2c9ae' : '#e6aa38')); drawBall(game.cue.x, game.cue.y, '#e8e8de');
+  if (game) { game.targets.forEach((t) => drawBall({ ...t, color: t.hit ? '#c2c9ae' : t.color })); drawBall(game.cue);
     const aim = input.getAim(); if (aim) { const dx = game.cue.x - aim.to.x, dy = game.cue.y - aim.to.y; ctx.beginPath(); ctx.moveTo(game.cue.x, game.cue.y); ctx.lineTo(game.cue.x + dx, game.cue.y + dy); ctx.strokeStyle = '#fff9'; ctx.lineWidth = 2 + aim.power * 3; ctx.setLineDash([7, 6]); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = '#ddd'; ctx.fillRect(TABLE.rail, 18, 160, 8); ctx.fillStyle = '#e6aa38'; ctx.fillRect(TABLE.rail, 18, 160 * aim.power, 8); }
   }
   if (state === 'menu') status.textContent = 'Ready · choose a level, then start.';
@@ -36,3 +37,4 @@ function draw() {
 }
 function frame() { if (state === 'playing') { update(game); state = game.state; } draw(); requestAnimationFrame(frame); }
 frame();
+
