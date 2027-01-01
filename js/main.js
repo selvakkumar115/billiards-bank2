@@ -5,6 +5,7 @@ import { createInput } from './input.js';
 import { createBallSprite } from './ball-sprite.js';
 const canvas = document.querySelector('#game-canvas'), ctx = canvas.getContext('2d'), select = document.querySelector('#level-select'), status = document.querySelector('#status');
 let levelIndex = 0, state = 'menu', game = null, previousFrame = null;
+const levelLabel = document.createElement('strong'); levelLabel.id = 'level-label'; document.querySelector('.toolbar').prepend(levelLabel);
 const startButton = document.createElement('button'); startButton.type = 'button'; startButton.textContent = 'Start game'; startButton.id = 'start-button'; document.querySelector('.toolbar').append(startButton);
 function startLevel() { game = createGame(LEVELS[levelIndex]); canvas.game = game; state = 'playing'; previousFrame = null; }
 const input = createInput(canvas, (dx, dy) => { if (state === 'playing') shoot(game, dx, dy); });
@@ -48,6 +49,7 @@ function draw() {
       ctx.fillStyle = '#16221d'; ctx.fillRect(TABLE.rail, 18, 164, 12); ctx.fillStyle = '#e6aa38'; ctx.fillRect(TABLE.rail + 2, 20, 160 * aim.power, 8);
     }
   }
+  levelLabel.textContent = game ? Level :  : Level : ;
   if (state === 'menu') status.textContent = 'Ready · choose a level, then start.';
   else if (state === 'won') status.textContent = `Level clear! Score: ${game.score} · Time: ${Math.ceil(game.timeLeft)}s`;
   else if (state === 'lost') status.textContent = `Level lost · Time: ${Math.ceil(game.timeLeft)}s · Score: ${game.score}. Reset to try again.`;
@@ -60,21 +62,22 @@ function draw() {
     ctx.fillStyle = '#f4f1df'; ctx.font = '20px system-ui';
     if (game && state !== 'menu') {
       ctx.fillText(`Final score: ${game.score}`, canvas.width / 2, canvas.height / 2 - 12);
-      ctx.fillText(`${game.targets.filter((t) => t.hit).length}/${game.targets.length} targets · ${game.shots}/${game.maxShots} shots · ${Math.ceil(game.timeLeft)}s left`, canvas.width / 2, canvas.height / 2 + 20);
+      ctx.fillText(`${game.targets.filter((t) => t.hit).length}/${game.targets.length} targets · ${game.shots}/${game.maxShots} shots · ${Math.ceil(game.timeLeft)}s left`, canvas.width / 2, canvas.height / 2 + 36);
     }
     ctx.font = '16px system-ui'; ctx.fillStyle = '#d8dfb9';
-    ctx.fillText(state === 'menu' ? 'Press Start game to play' : 'Press R or use Reset level to try again', canvas.width / 2, canvas.height / 2 + 66);
+    ctx.fillText(state === 'menu' ? 'Press Start game to play' : 'Press R or use Reset level to try again', canvas.width / 2, canvas.height / 2 + 76);
   }
 }
 function frame(timestamp) {
   if (state === 'playing' && game) {
     if (previousFrame !== null) game.timeLeft = Math.max(0, game.timeLeft - (timestamp - previousFrame) / 1000);
     if (game.timeLeft <= 0) { game.timeLeft = 0; game.state = 'lost'; state = 'lost'; }
-    else { update(game); state = game.state; }
+    else { update(game); state = game.state; if (state === 'won' && levelIndex < LEVELS.length - 1) { levelIndex += 1; select.value = String(levelIndex); startLevel(); } }
   }
   previousFrame = timestamp; draw(); requestAnimationFrame(frame);
 }
 frame();
+
 
 
 

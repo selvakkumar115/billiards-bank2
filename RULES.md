@@ -10,7 +10,7 @@ Clear every target ball in each level. A target counts only when the cue ball re
 
 ## Levels
 1. **Corner Practice** — low-hazard teaching room with two targets, 8 shots, 120 seconds, and a short bank-shot hint.
-2. **The Double Bank** — three targets; plan cushion rebounds to reach them (10 shots, 75 seconds, warning in the final 10 seconds).
+2. **The Double Bank** — three targets; plan cushion rebounds to reach them (10 shots, 75 seconds, warning in the final 10 seconds). Winning Level 1 automatically opens Level 2.
 
 The cue ball slows naturally on the felt. A shot ends when it comes to rest. Targets already cleared stay cleared until the level is reset.
 
@@ -41,5 +41,6 @@ Win immediately after every target has been cleared. Lose when all shots allowed
 
 ## Level 2 shifting geometry
 Level 2 has a slow sliding wall. It moves back and forth across the table and gently pushes balls clear of its path; it cannot pin a ball against the outer cushion. Level 1 has no moving hazards.
+
 
 
