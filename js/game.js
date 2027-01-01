@@ -5,7 +5,7 @@ function makeBall(x, y, color, type) {
 }
 export function createGame(level) {
   return {
-    cue: makeBall(level.cue.x, level.cue.y, '#e8e8de', 'cue'),
+    cue: { ...makeBall(level.cue.x, level.cue.y, '#e8e8de', 'cue'), startX: level.cue.x, startY: level.cue.y },
     targets: level.targets.map((p) => ({ ...makeBall(p.x, p.y, '#e6aa38', 'target'), hit: false, respotX: p.x, respotY: p.y })),
     moving: false, banked: false, shots: 0, state: 'playing'
   };
@@ -63,16 +63,31 @@ function respot(target, game) {
 export function update(game) {
   if (!game.moving || game.state !== 'playing') return;
   const balls = [game.cue, ...game.targets.filter((target) => !target.hit)];
+  let cuePotted = false;
   const fastest = Math.max(...balls.map((ball) => Math.hypot(ball.vx, ball.vy)));
   const steps = Math.max(1, Math.ceil(fastest / (TABLE.ballRadius * 0.65)));
   const frictionStep = Math.pow(TABLE.friction, 1 / steps);
   for (let step = 0; step < steps; step += 1) {
     for (const ball of balls) {
       ball.x += ball.vx / steps; ball.y += ball.vy / steps;
+      const pocketRadius = TABLE.ballRadius * 1.15;
+      const pocketed = [[TABLE.rail, TABLE.rail], [TABLE.width - TABLE.rail, TABLE.rail], [TABLE.rail, TABLE.height - TABLE.rail], [TABLE.width - TABLE.rail, TABLE.height - TABLE.rail]].some(([px, py]) => Math.hypot(ball.x - px, ball.y - py) <= pocketRadius);
+      if (pocketed) {
+        if (ball.type === 'cue') { cuePotted = true; ball.vx = 0; ball.vy = 0; }
+        else { ball.hit = true; ball.vx = 0; ball.vy = 0; }
+        continue;
+      }
       resolveCushions(ball);
     }
     for (let i = 0; i < balls.length; i += 1) for (let j = i + 1; j < balls.length; j += 1) resolveBallCollision(balls[i], balls[j]);
     for (const ball of balls) { ball.vx *= frictionStep; ball.vy *= frictionStep; if (Math.hypot(ball.vx, ball.vy) < TABLE.stopSpeed) ball.vx = ball.vy = 0; }
+  }
+  if (cuePotted) {
+    game.cue.x = game.cue.startX; game.cue.y = game.cue.startY;
+    game.cue.vx = 0; game.cue.vy = 0; game.cue.bankedThisShot = false;
+    game.moving = false;
+    if (game.shots >= TABLE.maxShots) game.state = 'lost';
+    return;
   }
   for (const target of game.targets) {
     if (target.hit) continue;
@@ -89,3 +104,4 @@ export function update(game) {
     else if (game.shots >= TABLE.maxShots) game.state = 'lost';
   }
 }
+

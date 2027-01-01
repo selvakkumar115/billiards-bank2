@@ -18,3 +18,7 @@ The cue ball slows naturally on the felt. A shot ends when it comes to rest. Tar
 The game opens at the menu. Start a selected level to play. Clear all targets after a cushion bank to win; miss too many shots (12) and the level is lost. Enter or Reset level starts the selected level again.
 
 
+
+## Pockets
+The four corner pockets capture balls. Pocketed targets are cleared. If the cue ball is potted, it returns to its level's starting position and the shot already taken counts as the foul; the turn ends, and potting the cue ball on the final allowed shot loses the level.
+
