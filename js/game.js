@@ -7,12 +7,12 @@ export function createGame(level) {
   return {
     cue: { ...makeBall(level.cue.x, level.cue.y, '#e8e8de', 'cue'), startX: level.cue.x, startY: level.cue.y },
     targets: level.targets.map((p) => ({ ...makeBall(p.x, p.y, '#e6aa38', 'target'), hit: false, respotX: p.x, respotY: p.y })),
-    moving: false, banked: false, shots: 0, score: 0, bankedTargets: 0, timeLeft: TABLE.levelSeconds, state: 'playing'
+    moving: false, banked: false, shots: 0, score: 0, bankedTargets: 0, maxShots: level.maxShots ?? TABLE.maxShots, timeLeft: level.timeLimit ?? TABLE.levelSeconds, hint: level.hint, state: 'playing'
   };
 }
 export function shoot(game, dx, dy) {
   const length = Math.hypot(dx, dy);
-  if (!length || game.moving || game.state !== 'playing' || game.shots >= TABLE.maxShots) return;
+  if (!length || game.moving || game.state !== 'playing' || game.shots >= game.maxShots) return;
   const speed = Math.min(TABLE.maxSpeed, length * TABLE.shotPower);
   game.cue.vx = dx / length * speed;
   game.cue.vy = dy / length * speed;
@@ -86,7 +86,7 @@ export function update(game) {
     game.cue.x = game.cue.startX; game.cue.y = game.cue.startY;
     game.cue.vx = 0; game.cue.vy = 0; game.cue.bankedThisShot = false;
     game.moving = false;
-    if (game.shots >= TABLE.maxShots) game.state = 'lost';
+    if (game.shots >= game.maxShots) game.state = 'lost';
     return;
   }
   for (const target of game.targets) {
@@ -100,10 +100,11 @@ export function update(game) {
   game.banked = game.cue.bankedThisShot || game.targets.some((target) => target.bankedThisShot);
   game.moving = balls.some((ball) => Math.hypot(ball.vx, ball.vy) >= TABLE.stopSpeed);
   if (!game.moving) {
-    if (game.targets.every((target) => target.hit)) { game.state = 'won'; game.score += (TABLE.maxShots - game.shots) * 50; }
-    else if (game.shots >= TABLE.maxShots) game.state = 'lost';
+    if (game.targets.every((target) => target.hit)) { game.state = 'won'; game.score += (game.maxShots - game.shots) * 50; }
+    else if (game.shots >= game.maxShots) game.state = 'lost';
   }
 }
+
 
 
 

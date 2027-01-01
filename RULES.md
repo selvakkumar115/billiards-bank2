@@ -9,13 +9,13 @@ Clear every target ball in each level. A target counts only when the cue ball re
 - Use **Reset level** or press **R** to restart. The level selector switches between the two layouts.
 
 ## Levels
-1. **Corner Practice** — two targets placed toward the far corners.
-2. **The Double Bank** — three targets; plan cushion rebounds to reach them.
+1. **Corner Practice** — low-hazard teaching room with two targets, 8 shots, 120 seconds, and a short bank-shot hint.
+2. **The Double Bank** — three targets; plan cushion rebounds to reach them (12 shots, 120 seconds).
 
 The cue ball slows naturally on the felt. A shot ends when it comes to rest. Targets already cleared stay cleared until the level is reset.
 
 ## Game states
-The game opens at the menu. Start a selected level to play. Clear all targets after a cushion bank to win; miss too many shots (12) and the level is lost. Enter or Reset level starts the selected level again.
+The game opens at the menu. Start a selected level to play. Clear all targets after a cushion bank to win; use all shots allowed by that level and the level is lost. Enter or Reset level starts the selected level again.
 
 
 
@@ -24,7 +24,7 @@ The four corner pockets capture balls. Pocketed targets are cleared. If the cue 
 
 
 ## Aim preview and shot limit
-While dragging, a dashed line previews the cue ball path to the first cushion and a second segment previews its reflection. The HUD shows shots remaining out of the 12-shot level limit.
+While dragging, a dashed line previews the cue ball path to the first cushion and a second segment previews its reflection. The HUD shows shots remaining out of the selected level shot limit.
 
 
 ## Scoring
@@ -37,5 +37,6 @@ Each level starts with a 120-second countdown when play begins. Time is shown in
 Use the on-screen Reset level button or press R at any time to restart the selected level. Reset restores all balls and pockets, shot count, score, countdown, and timer baseline.
 
 ## Win and lose
-Win immediately after every target has been cleared. Lose when all 12 shots are used without clearing the targets, or when the countdown reaches zero. Either outcome freezes gameplay and displays a result screen with final score and level stats; press R or Reset level to restart.
+Win immediately after every target has been cleared. Lose when all shots allowed by the level are used without clearing the targets, or when the countdown reaches zero. Either outcome freezes gameplay and displays a result screen with final score and level stats; press R or Reset level to restart.
+
 

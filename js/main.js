@@ -45,7 +45,7 @@ function draw() {
   if (state === 'menu') status.textContent = 'Ready · choose a level, then start.';
   else if (state === 'won') status.textContent = `Level clear! Score: ${game.score} · Time: ${Math.ceil(game.timeLeft)}s`;
   else if (state === 'lost') status.textContent = `Level lost · Time: ${Math.ceil(game.timeLeft)}s · Score: ${game.score}. Reset to try again.`;
-  else status.textContent = `${game.targets.filter(t => t.hit).length}/${game.targets.length} targets · ${TABLE.maxShots - game.shots} shots left · Time: ${Math.ceil(game.timeLeft)}s · Score: ${game.score}`;
+  else status.textContent = `${game.targets.filter(t => t.hit).length}/${game.targets.length} targets · ${game.maxShots - game.shots} shots left · Time: ${Math.ceil(game.timeLeft)}s · Score: ${game.score}`;
   if (state !== 'playing') {
     ctx.fillStyle = '#07130fdb'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.textAlign = 'center'; ctx.fillStyle = state === 'won' ? '#e6aa38' : '#f4f1df';
@@ -54,7 +54,7 @@ function draw() {
     ctx.fillStyle = '#f4f1df'; ctx.font = '20px system-ui';
     if (game && state !== 'menu') {
       ctx.fillText(`Final score: ${game.score}`, canvas.width / 2, canvas.height / 2 - 12);
-      ctx.fillText(`${game.targets.filter((t) => t.hit).length}/${game.targets.length} targets · ${game.shots}/${TABLE.maxShots} shots · ${Math.ceil(game.timeLeft)}s left`, canvas.width / 2, canvas.height / 2 + 20);
+      ctx.fillText(`${game.targets.filter((t) => t.hit).length}/${game.targets.length} targets · ${game.shots}/${game.maxShots} shots · ${Math.ceil(game.timeLeft)}s left`, canvas.width / 2, canvas.height / 2 + 20);
     }
     ctx.font = '16px system-ui'; ctx.fillStyle = '#d8dfb9';
     ctx.fillText(state === 'menu' ? 'Press Start game to play' : 'Press R or use Reset level to try again', canvas.width / 2, canvas.height / 2 + 66);
@@ -69,5 +69,6 @@ function frame(timestamp) {
   previousFrame = timestamp; draw(); requestAnimationFrame(frame);
 }
 frame();
+
 
 
