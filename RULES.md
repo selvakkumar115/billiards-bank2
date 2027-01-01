@@ -36,3 +36,6 @@ Each level starts with a 120-second countdown when play begins. Time is shown in
 ## Reset
 Use the on-screen Reset level button or press R at any time to restart the selected level. Reset restores all balls and pockets, shot count, score, countdown, and timer baseline.
 
+## Win and lose
+Win immediately after every target has been cleared. Lose when all 12 shots are used without clearing the targets, or when the countdown reaches zero. Either outcome freezes gameplay and displays a result screen with final score and level stats; press R or Reset level to restart.
+
