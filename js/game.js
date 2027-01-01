@@ -1,12 +1,12 @@
 ﻿import { TABLE } from './config.js';
 
 function makeBall(x, y, color, type) {
-  return { x, y, vx: 0, vy: 0, radius: TABLE.ballRadius, color, type };
+  return { x, y, vx: 0, vy: 0, radius: TABLE.ballRadius, color, type, bankedThisShot: false };
 }
 export function createGame(level) {
   return {
     cue: makeBall(level.cue.x, level.cue.y, '#e8e8de', 'cue'),
-    targets: level.targets.map((p) => ({ ...makeBall(p.x, p.y, '#e6aa38', 'target'), hit: false })),
+    targets: level.targets.map((p) => ({ ...makeBall(p.x, p.y, '#e6aa38', 'target'), hit: false, respotX: p.x, respotY: p.y })),
     moving: false, banked: false, shots: 0, state: 'playing'
   };
 }
@@ -16,10 +16,12 @@ export function shoot(game, dx, dy) {
   const speed = Math.min(TABLE.maxSpeed, length * TABLE.shotPower);
   game.cue.vx = dx / length * speed;
   game.cue.vy = dy / length * speed;
+  game.cue.bankedThisShot = false;
+  for (const target of game.targets) target.bankedThisShot = false;
   game.moving = true; game.banked = false; game.shots += 1;
 }
 
-function resolveCushions(ball, game) {
+function resolveCushions(ball) {
   const minX = TABLE.rail + ball.radius, maxX = TABLE.width - minX;
   const minY = TABLE.rail + ball.radius, maxY = TABLE.height - minY;
   let bounced = false;
@@ -27,61 +29,60 @@ function resolveCushions(ball, game) {
   else if (ball.x > maxX) { ball.x = maxX; if (ball.vx > 0) ball.vx = -ball.vx; bounced = true; }
   if (ball.y < minY) { ball.y = minY; if (ball.vy < 0) ball.vy = -ball.vy; bounced = true; }
   else if (ball.y > maxY) { ball.y = maxY; if (ball.vy > 0) ball.vy = -ball.vy; bounced = true; }
-  if (bounced && ball.type === 'cue') game.banked = true;
+  if (bounced) ball.bankedThisShot = true;
 }
-
 function resolveBallCollision(a, b) {
-  let dx = b.x - a.x, dy = b.y - a.y;
-  let distance = Math.hypot(dx, dy);
+  let dx = b.x - a.x, dy = b.y - a.y, distance = Math.hypot(dx, dy);
   const minimum = a.radius + b.radius;
   if (distance >= minimum) return false;
   if (distance < 0.0001) { dx = 1; dy = 0; distance = 1; }
-  const nx = dx / distance, ny = dy / distance;
-  const overlap = minimum - distance;
-  // Separate both balls so they cannot remain embedded after contact.
-  a.x -= nx * overlap / 2; a.y -= ny * overlap / 2;
-  b.x += nx * overlap / 2; b.y += ny * overlap / 2;
+  const nx = dx / distance, ny = dy / distance, overlap = minimum - distance;
+  a.x -= nx * overlap / 2; a.y -= ny * overlap / 2; b.x += nx * overlap / 2; b.y += ny * overlap / 2;
   const relative = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-  if (relative < 0) {
-    // Equal-mass, elastic collision: exchange normal velocity components.
-    a.vx += relative * nx; a.vy += relative * ny;
-    b.vx -= relative * nx; b.vy -= relative * ny;
-  }
+  if (relative < 0) { a.vx += relative * nx; a.vy += relative * ny; b.vx -= relative * nx; b.vy -= relative * ny; }
   return true;
 }
-
 function clampToTable(ball) {
   const min = TABLE.rail + ball.radius;
   ball.x = Math.max(min, Math.min(TABLE.width - min, ball.x));
   ball.y = Math.max(min, Math.min(TABLE.height - min, ball.y));
+}
+function respot(target, game) {
+  const min = TABLE.rail + target.radius, maxX = TABLE.width - min, maxY = TABLE.height - min;
+  const candidates = [
+    [target.respotX, target.respotY], [target.respotX, min + 20], [target.respotX, maxY - 20],
+    [TABLE.width / 2, target.respotY], [TABLE.width / 2, TABLE.height / 2]
+  ];
+  const balls = [game.cue, ...game.targets.filter((other) => other !== target && !other.hit)];
+  const spot = candidates.map(([x, y]) => ({ x: Math.max(min, Math.min(maxX, x)), y: Math.max(min, Math.min(maxY, y)) }))
+    .find(({ x, y }) => balls.every((ball) => Math.hypot(ball.x - x, ball.y - y) >= ball.radius + target.radius + 2));
+  if (spot) { target.x = spot.x; target.y = spot.y; }
+  target.vx = 0; target.vy = 0;
 }
 
 export function update(game) {
   if (!game.moving || game.state !== 'playing') return;
   const balls = [game.cue, ...game.targets.filter((target) => !target.hit)];
   const fastest = Math.max(...balls.map((ball) => Math.hypot(ball.vx, ball.vy)));
-  // Cap each movement step to a fraction of a ball diameter to avoid tunneling.
   const steps = Math.max(1, Math.ceil(fastest / (TABLE.ballRadius * 0.65)));
   const frictionStep = Math.pow(TABLE.friction, 1 / steps);
   for (let step = 0; step < steps; step += 1) {
     for (const ball of balls) {
-      ball.x += ball.vx / steps;
-      ball.y += ball.vy / steps;
-      resolveCushions(ball, game);
+      ball.x += ball.vx / steps; ball.y += ball.vy / steps;
+      resolveCushions(ball);
     }
-    for (let i = 0; i < balls.length; i += 1) {
-      for (let j = i + 1; j < balls.length; j += 1) resolveBallCollision(balls[i], balls[j]);
-    }
-    for (const ball of balls) {
-      ball.vx *= frictionStep;
-      ball.vy *= frictionStep;
-      if (Math.hypot(ball.vx, ball.vy) < TABLE.stopSpeed) ball.vx = ball.vy = 0;
-    }
+    for (let i = 0; i < balls.length; i += 1) for (let j = i + 1; j < balls.length; j += 1) resolveBallCollision(balls[i], balls[j]);
+    for (const ball of balls) { ball.vx *= frictionStep; ball.vy *= frictionStep; if (Math.hypot(ball.vx, ball.vy) < TABLE.stopSpeed) ball.vx = ball.vy = 0; }
   }
   for (const target of game.targets) {
-    if (!target.hit && Math.hypot(game.cue.x - target.x, game.cue.y - target.y) <= game.cue.radius + target.radius + 0.5 && game.banked) target.hit = true;
+    if (target.hit) continue;
+    const touching = Math.hypot(game.cue.x - target.x, game.cue.y - target.y) <= game.cue.radius + target.radius + 0.5;
+    if (!touching) continue;
+    if (game.cue.bankedThisShot || target.bankedThisShot) target.hit = true;
+    else respot(target, game);
   }
   balls.forEach(clampToTable);
+  game.banked = game.cue.bankedThisShot || game.targets.some((target) => target.bankedThisShot);
   game.moving = balls.some((ball) => Math.hypot(ball.vx, ball.vy) >= TABLE.stopSpeed);
   if (!game.moving) {
     if (game.targets.every((target) => target.hit)) game.state = 'won';
