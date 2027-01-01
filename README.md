@@ -17,7 +17,7 @@ Then visit `http://localhost:8000`.
 - Choose a level and select **Start game**.
 - Drag from the cue ball opposite the direction you want it to travel; release to shoot. A longer drag adds power.
 - Targets clear only after the cue ball or target has contacted a cushion during that shot. Direct hits respot the target.
-- Avoid the corner pockets with the cue ball. A potted cue ball returns to its starting spot and costs the shot already taken.
+- Avoid the six pockets (four corners and two side middles) with the cue ball. A potted cue ball returns to its starting spot and costs the shot already taken.
 - Use **Reset level** or press **R** to restart the selected level, including its score and timer.
 - Level 1 has two targets, 8 shots, and 120 seconds. Clear it to advance to Level 2.
 - Level 2 has three targets, 10 shots, 75 seconds, a final-10-second warning, and a slow sliding wall.
@@ -26,3 +26,4 @@ Then visit `http://localhost:8000`.
 The HUD displays level, score, time, and remaining shots. Successful bank events show a brief visual flash and optional synthesized Web Audio tones.
 
 See [RULES.md](RULES.md) for the full rules.
+

@@ -26,7 +26,7 @@ function drawRoom() {
   ctx.fillStyle = '#123f30'; ctx.fillRect(r - 7, r - 7, w - 2 * (r - 7), h - 2 * (r - 7));
   ctx.fillStyle = '#08714c'; ctx.fillRect(r, r, w - 2 * r, h - 2 * r);
   ctx.strokeStyle = '#65ad83'; ctx.lineWidth = 1.5; ctx.strokeRect(r + 16, r + 16, w - 2 * (r + 16), h - 2 * (r + 16));
-  for (const [x, y] of [[r, r], [w / 2, r], [w-r, r], [r, h-r], [w/2, h-r], [w-r, h-r]]) { ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fillStyle = '#101714'; ctx.fill(); ctx.strokeStyle = '#b58a53'; ctx.lineWidth = 2; ctx.stroke(); }
+  for (const { x, y } of TABLE.pockets) { ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fillStyle = '#101714'; ctx.fill(); ctx.strokeStyle = '#b58a53'; ctx.lineWidth = 2; ctx.stroke(); }
   ctx.fillStyle = '#d2b176'; ctx.fillRect(r + 10, h / 2 - 1, 22, 2); ctx.fillRect(w - r - 32, h / 2 - 1, 22, 2);
   if (game?.movingWall) {
     const wall = game.movingWall;
@@ -59,9 +59,12 @@ function draw() {
   }
   levelLabel.textContent = game ? `Level ${game.levelId}: ${game.levelName}` : `Level ${LEVELS[levelIndex].id}: ${LEVELS[levelIndex].name}`;
   if (state === 'menu') status.textContent = 'Ready · choose a level, then start.';
-  else if (state === 'won') status.textContent = `Level clear! Score: ${game.score} · Time: ${Math.ceil(game.timeLeft)}s`;
-  else if (state === 'lost') status.textContent = `Level lost · Time: ${Math.ceil(game.timeLeft)}s · Score: ${game.score}. Reset to try again.`;
-  else status.textContent = `${game.targets.filter(t => t.hit).length}/${game.targets.length} targets · ${game.maxShots - game.shots} shots left · Time: ${Math.ceil(game.timeLeft)}s · Score: ${game.score}`;
+  else if (state === 'won') status.textContent = `Level ${game.levelId} clear! Score: ${game.score} · Time: ${Math.ceil(game.timeLeft)}s`;
+  else if (state === 'lost') status.textContent = `Level ${game.levelId} lost · Time: ${Math.ceil(game.timeLeft)}s · Score: ${game.score}. Reset to try again.`;
+  else {
+    const timeText = game.timeLeft <= game.warningSeconds ? `⚠ ${Math.ceil(game.timeLeft)}s — hurry!` : `Time: ${Math.ceil(game.timeLeft)}s`; 
+    status.textContent = `Level ${game.levelId} · ${game.targets.filter(t => t.hit).length}/${game.targets.length} targets · ${game.maxShots - game.shots} shots left · ${timeText} · Score: ${game.score} · ${game.hint}`;
+  }
   if (state !== 'playing') {
     ctx.fillStyle = '#07130fdb'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.textAlign = 'center'; ctx.fillStyle = state === 'won' ? '#e6aa38' : '#f4f1df';
@@ -69,7 +72,8 @@ function draw() {
     ctx.fillText(state === 'menu' ? 'BILLIARDS BANK' : state === 'won' ? 'LEVEL COMPLETE' : state === 'lost' ? 'GAME OVER' : 'PAUSED', canvas.width / 2, canvas.height / 2 - 56);
     ctx.fillStyle = '#f4f1df'; ctx.font = '20px system-ui';
     if (game && state !== 'menu') {
-      ctx.fillText(`Final score: ${game.score}`, canvas.width / 2, canvas.height / 2 - 12);
+      ctx.fillText(`Level ${game.levelId}: ${game.levelName}`, canvas.width / 2, canvas.height / 2 - 28);
+      ctx.fillText(`Final score: ${game.score}`, canvas.width / 2, canvas.height / 2 + 4);
       ctx.fillText(`${game.targets.filter((t) => t.hit).length}/${game.targets.length} targets · ${game.shots}/${game.maxShots} shots · ${Math.ceil(game.timeLeft)}s left`, canvas.width / 2, canvas.height / 2 + 36);
     }
     ctx.font = '16px system-ui'; ctx.fillStyle = '#d8dfb9';
@@ -87,6 +91,9 @@ function frame(timestamp) {
   requestAnimationFrame(frame);
 }
 frame();
+
+
+
 
 
 

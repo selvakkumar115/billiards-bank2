@@ -96,7 +96,11 @@ export function update(game) {
   const balls = [game.cue, ...game.targets.filter((target) => !target.hit)];
   if (!game.moving && game.movingWall) {
     advanceWall(game.movingWall);
-    for (const ball of balls) resolveMovingWall(ball, game.movingWall, game);
+    for (const ball of balls) {
+      resolveMovingWall(ball, game.movingWall, game);
+      if (Math.hypot(ball.vx, ball.vy) < TABLE.stopSpeed) ball.vx = ball.vy = 0;
+      clampToTable(ball);
+    }
     game.moving = balls.some((ball) => Math.hypot(ball.vx, ball.vy) >= TABLE.stopSpeed);
     if (!game.moving) return;
   } else if (!game.moving) return;
@@ -108,8 +112,8 @@ export function update(game) {
     if (game.movingWall) advanceWall(game.movingWall, steps);
     for (const ball of balls) {
       ball.x += ball.vx / steps; ball.y += ball.vy / steps;
-      const pocketRadius = TABLE.ballRadius * 1.15;
-      const pocketed = [[TABLE.rail, TABLE.rail], [TABLE.width - TABLE.rail, TABLE.rail], [TABLE.rail, TABLE.height - TABLE.rail], [TABLE.width - TABLE.rail, TABLE.height - TABLE.rail]].some(([px, py]) => Math.hypot(ball.x - px, ball.y - py) <= pocketRadius);
+      const pocketRadius = TABLE.ballRadius * 1.5;
+      const pocketed = TABLE.pockets.some(({ x, y }) => Math.hypot(ball.x - x, ball.y - y) <= pocketRadius);
       if (pocketed) {
         if (ball.type === 'cue') { cuePotted = true; ball.vx = 0; ball.vy = 0; }
         else { ball.hit = true; ball.vx = 0; ball.vy = 0; }
@@ -153,6 +157,9 @@ function advanceWall(wall, steps = 1) {
   }
   wall.vx = wall.direction * wall.speed;
 }
+
+
+
 
 
 

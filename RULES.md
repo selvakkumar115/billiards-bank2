@@ -20,7 +20,7 @@ The game opens at the menu. Start a selected level to play. Clear all targets af
 
 
 ## Pockets
-The four corner pockets capture balls. Pocketed targets are cleared. If the cue ball is potted, it returns to its level's starting position and the shot already taken counts as the foul; the turn ends, and potting the cue ball on the final allowed shot loses the level.
+Six pockets (four corners and two side-middle pockets) capture balls. Pocketed targets are cleared. If the cue ball is potted, it returns to its level's starting position and the shot already taken counts as the foul; the turn ends, and potting the cue ball on the final allowed shot loses the level.
 
 
 ## Aim preview and shot limit
@@ -47,4 +47,5 @@ Level geometry, targets, hints, shot limits, and countdown durations are defined
 
 ## Effects
 A successful bank displays a brief BANK! callout and cushion flash, with short synthesized Web Audio beeps. Audio is optional and generated locally by the browser.
+
 
