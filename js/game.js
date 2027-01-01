@@ -7,7 +7,7 @@ export function createGame(level) {
   return {
     cue: { ...makeBall(level.cue.x, level.cue.y, '#e8e8de', 'cue'), startX: level.cue.x, startY: level.cue.y },
     targets: level.targets.map((p) => ({ ...makeBall(p.x, p.y, '#e6aa38', 'target'), hit: false, respotX: p.x, respotY: p.y })),
-    moving: false, banked: false, shots: 0, score: 0, bankedTargets: 0, maxShots: level.maxShots ?? TABLE.maxShots, timeLeft: level.timeLimit ?? TABLE.levelSeconds, warningSeconds: level.warningSeconds ?? 10, hint: level.hint, movingWall: level.movingWall ? { ...level.movingWall, x: level.movingWall.centerX, y: level.movingWall.centerY, direction: 1, vx: 0, vy: 0 } : null, state: 'playing'
+    moving: false, banked: false, shots: 0, score: 0, bankedTargets: 0, maxShots: level.maxShots ?? TABLE.maxShots, timeLeft: level.timeLimit ?? TABLE.levelSeconds, warningSeconds: level.warningSeconds ?? 10, hint: level.hint, movingWall: level.movingWall ? { ...level.movingWall, x: level.movingWall.centerX, y: level.movingWall.centerY, direction: 1, vx: 0, vy: 0 } : null, bankEvent: null, state: 'playing'
   };
 }
 export function shoot(game, dx, dy) {
@@ -29,7 +29,7 @@ function resolveCushions(ball) {
   else if (ball.x > maxX) { ball.x = maxX; if (ball.vx > 0) ball.vx = -ball.vx; bounced = true; }
   if (ball.y < minY) { ball.y = minY; if (ball.vy < 0) ball.vy = -ball.vy; bounced = true; }
   else if (ball.y > maxY) { ball.y = maxY; if (ball.vy > 0) ball.vy = -ball.vy; bounced = true; }
-  if (bounced) ball.bankedThisShot = true;
+  if (bounced) { ball.bankedThisShot = true; if (ball.type === 'cue') game.bankEvent = { x: ball.x, y: ball.y, kind: 'cushion' }; }
 }
 function resolveBallCollision(a, b) {
   let dx = b.x - a.x, dy = b.y - a.y, distance = Math.hypot(dx, dy);
@@ -90,6 +90,7 @@ function respot(target, game) {
 
 export function update(game) {
   if (!game.moving || game.state !== 'playing') return;
+  game.bankEvent = null;
   const balls = [game.cue, ...game.targets.filter((target) => !target.hit)];
   let cuePotted = false;
   const fastest = Math.max(...balls.map((ball) => Math.hypot(ball.vx, ball.vy)));
@@ -128,7 +129,7 @@ export function update(game) {
     if (target.hit) continue;
     const touching = Math.hypot(game.cue.x - target.x, game.cue.y - target.y) <= game.cue.radius + target.radius + 0.5;
     if (!touching) continue;
-    if (game.cue.bankedThisShot || target.bankedThisShot) { target.hit = true; game.bankedTargets += 1; game.score += 100; }
+    if (game.cue.bankedThisShot || target.bankedThisShot) { target.hit = true; game.bankedTargets += 1; game.score += 100; game.bankEvent = { x: target.x, y: target.y, kind: 'bank' }; }
     else respot(target, game);
   }
   balls.forEach(clampToTable);
@@ -139,6 +140,7 @@ export function update(game) {
     else if (game.shots >= game.maxShots) game.state = 'lost';
   }
 }
+
 
 
 

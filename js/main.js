@@ -3,6 +3,8 @@ import { LEVELS } from './levels.js';
 import { createGame, shoot, update } from './game.js';
 import { createInput } from './input.js';
 import { createBallSprite } from './ball-sprite.js';
+import { playCushionBeep, playBankBeep } from './effects.js';
+let effectUntil = 0, lastBankEvent = null;
 const canvas = document.querySelector('#game-canvas'), ctx = canvas.getContext('2d'), select = document.querySelector('#level-select'), status = document.querySelector('#status');
 let levelIndex = 0, state = 'menu', game = null, previousFrame = null;
 const levelLabel = document.createElement('strong'); levelLabel.id = 'level-label'; document.querySelector('.toolbar').prepend(levelLabel);
@@ -36,7 +38,13 @@ function drawRoom() {
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height); drawRoom();
   if (game) {
+    if (game.bankEvent && game.bankEvent !== lastBankEvent) { lastBankEvent = game.bankEvent; effectUntil = performance.now() + 700; if (game.bankEvent.kind === 'bank') playBankBeep(); else playCushionBeep(); }
     game.targets.filter((t) => !t.hit).forEach((t) => drawBall(t)); drawBall(game.cue);
+    if (performance.now() < effectUntil && game.bankEvent) {
+      const remaining = (effectUntil - performance.now()) / 700;
+      ctx.save(); ctx.globalAlpha = Math.min(1, remaining); ctx.textAlign = 'center'; ctx.font = 'bold 34px system-ui'; ctx.fillStyle = '#ffe28a'; ctx.shadowColor = '#172018'; ctx.shadowBlur = 8; ctx.fillText('BANK!', game.bankEvent.x, game.bankEvent.y - 28); ctx.restore();
+      ctx.save(); ctx.globalAlpha = Math.min(0.7, remaining); ctx.fillStyle = '#f8d06a'; ctx.fillRect(TABLE.rail, TABLE.rail - 5, TABLE.width - TABLE.rail * 2, 5); ctx.fillRect(TABLE.rail, TABLE.height - TABLE.rail, TABLE.width - TABLE.rail * 2, 5); ctx.restore();
+    }
     const aim = input.getAim();
     if (aim) {
       const dx = game.cue.x - aim.to.x, dy = game.cue.y - aim.to.y, length = Math.hypot(dx, dy) || 1;
@@ -77,6 +85,7 @@ function frame(timestamp) {
   previousFrame = timestamp; draw(); requestAnimationFrame(frame);
 }
 frame();
+
 
 
 

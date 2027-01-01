@@ -45,3 +45,6 @@ Level 2 has a slow sliding wall. It moves back and forth across the table and ge
 ## Level progression
 Level geometry, targets, hints, shot limits, and countdown durations are defined in js/levels.js. Winning Level 1 automatically opens Level 2. The HUD and result screen show the level name, score, and remaining time.
 
+## Effects
+A successful bank displays a brief BANK! callout and cushion flash, with short synthesized Web Audio beeps. Audio is optional and generated locally by the browser.
+
