@@ -4,7 +4,7 @@ import { createGame, shoot, update } from './game.js';
 import { createInput } from './input.js';
 import { createBallSprite } from './ball-sprite.js';
 const canvas = document.querySelector('#game-canvas'), ctx = canvas.getContext('2d'), select = document.querySelector('#level-select'), status = document.querySelector('#status');
-let levelIndex = 0, state = 'menu', game = null;
+let levelIndex = 0, state = 'menu', game = null, previousFrame = null;
 const startButton = document.createElement('button'); startButton.type = 'button'; startButton.textContent = 'Start game'; startButton.id = 'start-button'; document.querySelector('.toolbar').append(startButton);
 function startLevel() { game = createGame(LEVELS[levelIndex]); canvas.game = game; state = 'playing'; }
 const input = createInput(canvas, (dx, dy) => { if (state === 'playing') shoot(game, dx, dy); });
@@ -29,40 +29,31 @@ function drawRoom() {
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height); drawRoom();
   if (game) {
-    game.targets.forEach((t) => drawBall({ ...t, color: t.hit ? '#c2c9ae' : t.color }));
-    drawBall(game.cue);
+    game.targets.filter((t) => !t.hit).forEach((t) => drawBall(t)); drawBall(game.cue);
     const aim = input.getAim();
     if (aim) {
-      const dx = game.cue.x - aim.to.x, dy = game.cue.y - aim.to.y;
-      const length = Math.hypot(dx, dy) || 1;
-      const ux = dx / length, uy = dy / length;
-      const minX = TABLE.rail + game.cue.radius, maxX = TABLE.width - minX;
-      const minY = TABLE.rail + game.cue.radius, maxY = TABLE.height - minY;
-      const hits = [];
-      if (ux > 0) hits.push((maxX - game.cue.x) / ux);
-      if (ux < 0) hits.push((minX - game.cue.x) / ux);
-      if (uy > 0) hits.push((maxY - game.cue.y) / uy);
-      if (uy < 0) hits.push((minY - game.cue.y) / uy);
-      const distance = Math.min(...hits.filter((d) => d > 0));
-      const bx = game.cue.x + ux * distance, by = game.cue.y + uy * distance;
-      ctx.beginPath(); ctx.moveTo(game.cue.x, game.cue.y); ctx.lineTo(bx, by);
-      ctx.strokeStyle = '#fff9'; ctx.lineWidth = 2 + aim.power * 3; ctx.setLineDash([7, 6]); ctx.stroke(); ctx.setLineDash([]);
-      let rx = ux, ry = uy;
-      if (Math.abs(bx - minX) < 1 || Math.abs(bx - maxX) < 1) rx *= -1;
-      else ry *= -1;
-      const previewLength = Math.min(180, 80 + aim.power * 100);
-      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + rx * previewLength, by + ry * previewLength);
-      ctx.strokeStyle = '#e6aa38'; ctx.lineWidth = 2; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = '#16221d'; ctx.fillRect(TABLE.rail, 18, 164, 12);
-      ctx.fillStyle = '#e6aa38'; ctx.fillRect(TABLE.rail + 2, 20, 160 * aim.power, 8);
-    }  }
+      const dx = game.cue.x - aim.to.x, dy = game.cue.y - aim.to.y, length = Math.hypot(dx, dy) || 1;
+      const ux = dx / length, uy = dy / length, minX = TABLE.rail + game.cue.radius, maxX = TABLE.width - minX, minY = TABLE.rail + game.cue.radius, maxY = TABLE.height - minY;
+      const hits = []; if (ux > 0) hits.push((maxX - game.cue.x) / ux); if (ux < 0) hits.push((minX - game.cue.x) / ux); if (uy > 0) hits.push((maxY - game.cue.y) / uy); if (uy < 0) hits.push((minY - game.cue.y) / uy);
+      const distance = Math.min(...hits.filter((d) => d > 0)), bx = game.cue.x + ux * distance, by = game.cue.y + uy * distance;
+      ctx.beginPath(); ctx.moveTo(game.cue.x, game.cue.y); ctx.lineTo(bx, by); ctx.strokeStyle = '#fff9'; ctx.lineWidth = 2 + aim.power * 3; ctx.setLineDash([7, 6]); ctx.stroke(); ctx.setLineDash([]);
+      let rx = ux, ry = uy; if (Math.abs(bx - minX) < 1 || Math.abs(bx - maxX) < 1) rx *= -1; else ry *= -1;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + rx * Math.min(180, 80 + aim.power * 100), by + ry * Math.min(180, 80 + aim.power * 100)); ctx.strokeStyle = '#e6aa38'; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#16221d'; ctx.fillRect(TABLE.rail, 18, 164, 12); ctx.fillStyle = '#e6aa38'; ctx.fillRect(TABLE.rail + 2, 20, 160 * aim.power, 8);
+    }
+  }
   if (state === 'menu') status.textContent = 'Ready · choose a level, then start.';
-  else status.textContent = state === 'won' ? `Level clear! ${game.shots} shots.` : state === 'lost' ? 'Out of shots — reset to try again.' : `${game.targets.filter(t => t.hit).length}/${game.targets.length} targets · ${TABLE.maxShots - game.shots} shots left`;
+  else if (state === 'won') status.textContent = `Level clear! Score: ${game.score} · Time: ${Math.ceil(game.timeLeft)}s`;
+  else if (state === 'lost') status.textContent = `Level lost · Time: ${Math.ceil(game.timeLeft)}s · Score: ${game.score}. Reset to try again.`;
+  else status.textContent = `${game.targets.filter(t => t.hit).length}/${game.targets.length} targets · ${TABLE.maxShots - game.shots} shots left · Time: ${Math.ceil(game.timeLeft)}s · Score: ${game.score}`;
   if (state !== 'playing') { ctx.fillStyle = '#07130fc9'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.textAlign = 'center'; ctx.fillStyle = '#f4f1df'; ctx.font = 'bold 38px system-ui'; ctx.fillText(state === 'menu' ? 'BILLIARDS BANK' : state.toUpperCase(), canvas.width / 2, canvas.height / 2 - 12); ctx.font = '18px system-ui'; ctx.fillText(state === 'menu' ? 'Press Start game to play' : 'Press Enter or Reset level to continue', canvas.width / 2, canvas.height / 2 + 28); }
 }
-function frame() { if (state === 'playing') { update(game); state = game.state; } draw(); requestAnimationFrame(frame); }
+function frame(timestamp) {
+  if (state === 'playing' && game) {
+    if (previousFrame !== null) game.timeLeft = Math.max(0, game.timeLeft - (timestamp - previousFrame) / 1000);
+    if (game.timeLeft <= 0) { game.timeLeft = 0; game.state = 'lost'; state = 'lost'; }
+    else { update(game); state = game.state; }
+  }
+  previousFrame = timestamp; draw(); requestAnimationFrame(frame);
+}
 frame();
-
-
-
-

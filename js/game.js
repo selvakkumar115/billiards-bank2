@@ -7,7 +7,7 @@ export function createGame(level) {
   return {
     cue: { ...makeBall(level.cue.x, level.cue.y, '#e8e8de', 'cue'), startX: level.cue.x, startY: level.cue.y },
     targets: level.targets.map((p) => ({ ...makeBall(p.x, p.y, '#e6aa38', 'target'), hit: false, respotX: p.x, respotY: p.y })),
-    moving: false, banked: false, shots: 0, score: 0, bankedTargets: 0, state: 'playing'
+    moving: false, banked: false, shots: 0, score: 0, bankedTargets: 0, timeLeft: TABLE.levelSeconds, state: 'playing'
   };
 }
 export function shoot(game, dx, dy) {
@@ -104,5 +104,6 @@ export function update(game) {
     else if (game.shots >= TABLE.maxShots) game.state = 'lost';
   }
 }
+
 
 
